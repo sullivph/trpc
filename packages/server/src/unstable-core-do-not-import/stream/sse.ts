@@ -7,6 +7,7 @@ import type { EventSourceLike } from './sse.types';
 import type { inferTrackedOutput } from './tracked';
 import { isTrackedEnvelope } from './tracked';
 import { takeWithGrace } from './utils/asyncIterable';
+import { createTextEncoderStream } from './utils/createTextEncoderStream';
 import { makeAsyncResource } from './utils/disposable';
 import { readableStreamFrom } from './utils/readableStreamFrom';
 import {
@@ -195,7 +196,7 @@ export function sseStreamProducer<TValue = unknown>(
         },
       }),
     )
-    .pipeThrough(new TextEncoderStream());
+    .pipeThrough(createTextEncoderStream());
 }
 
 interface ConsumerStreamResultBase<TConfig extends ConsumerConfig> {

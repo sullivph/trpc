@@ -11,6 +11,19 @@ async function writeResponseBodyChunk(
 
   if (res.write(chunk) === false) {
     await new Promise<void>((resolve, reject) => {
+      const connectionClosedError = () =>
+        new DOMException(
+          'Connection closed before the response was fully written',
+          'AbortError',
+        );
+
+      // If the connection is already gone there will never be a 'drain' or
+      // 'error' event - bail out instead of waiting forever.
+      if (res.destroyed || res.writableEnded) {
+        reject(connectionClosedError());
+        return;
+      }
+
       const onError = (err: unknown) => {
         reject(err);
         cleanup();
@@ -19,12 +32,18 @@ async function writeResponseBodyChunk(
         resolve();
         cleanup();
       };
+      const onClose = () => {
+        reject(connectionClosedError());
+        cleanup();
+      };
       const cleanup = () => {
         res.off('error', onError);
         res.off('drain', onDrain);
+        res.off('close', onClose);
       };
       res.once('error', onError);
       res.once('drain', onDrain);
+      res.once('close', onClose);
     });
   }
 }

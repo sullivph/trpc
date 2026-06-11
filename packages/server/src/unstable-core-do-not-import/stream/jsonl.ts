@@ -9,6 +9,7 @@ import {
 import { iteratorResource } from './utils/asyncIterable';
 import type { Deferred } from './utils/createDeferred';
 import { createDeferred } from './utils/createDeferred';
+import { createTextEncoderStream } from './utils/createTextEncoderStream';
 import { makeResource } from './utils/disposable';
 import { mergeAsyncIterables } from './utils/mergeAsyncIterables';
 import { readableStreamFrom } from './utils/readableStreamFrom';
@@ -309,7 +310,7 @@ export function jsonlStreamProducer(opts: JSONLProducerOptions) {
         },
       }),
     )
-    .pipeThrough(new TextEncoderStream());
+    .pipeThrough(createTextEncoderStream());
 }
 
 class AsyncError extends Error {

@@ -78,9 +78,11 @@ export async function nodeHTTPRequestHandler<
     const handleViaMiddleware =
       opts.middleware ?? ((_req, _res, next) => next());
 
-    opts.res.once('finish', () => {
+    const onDone = () => {
       resolve();
-    });
+    };
+    opts.res.once('finish', onDone);
+    opts.res.once('close', onDone);
     return handleViaMiddleware(opts.req, opts.res, (err: unknown) => {
       run(async () => {
         const request = incomingMessageToRequest(opts.req, opts.res, {
